@@ -1,5 +1,6 @@
 (()=>{
 'use strict';
+const decoderUrl=new URL('vendor/jsQR.js?v=1.4.0',document.currentScript.src).href;
 const $=s=>document.querySelector(s),local=['localhost','127.0.0.1'].includes(location.hostname);
 const demo=document.body.dataset.mode==='demo',prefix=demo?'perks-rally-demo-':'perks-rally-';
 const api=demo?window.PERKS_CONFIG?.rallyDemoUrl||'':local?'/rally-api':window.PERKS_CONFIG?.rallyUrl||'';
@@ -13,16 +14,18 @@ async function call(action,data={}){
  return r;
 }
 async function busy(button,work){button.disabled=true;const old=button.textContent;button.textContent='處理中…';say('');try{await work();}catch(e){say(e.message);}finally{button.disabled=false;button.textContent=old;}}
+function parseScan(hash){const h=new URLSearchParams(hash.slice(1)),s=h.get('s'),k=h.get('k');return s&&k?{storeId:s,secret:k}:null;}
+function savePending(scan){pending={...scan,at:Date.now()};store.set(prefix+'scan',JSON.stringify(pending));}
 // QR 內容：#s=店家id&k=店家密鑰。讀完立刻從網址列移除，避免被連同網址分享。
 function readScan(){
- const h=new URLSearchParams(location.hash.slice(1));
- if(h.get('s')&&h.get('k')){pending={storeId:h.get('s'),secret:h.get('k'),at:Date.now()};store.set(prefix+'scan',JSON.stringify(pending));history.replaceState(null,'',location.pathname);}
+ const h=parseScan(location.hash);
+ if(h){savePending(h);history.replaceState(null,'',location.pathname);}
  else{try{const p=JSON.parse(store.get(prefix+'scan'));if(p&&Date.now()-p.at<900000)pending=p;}catch{}}
 }
 function clearScan(){pending=null;store.set(prefix+'scan',null);}
 function paint(){
  const open=info?.phase==='open',scanStore=pending&&info?.stores.find(s=>s.id===pending.storeId);
- show('#login',open&&!me);show('#board',!!me);show('#logout',!!me);show('#scan',open&&!!me&&!!scanStore);
+ show('#login',open&&!me);show('#board',!!me);show('#logout',!!me);show('#scan',open&&!!me&&!!scanStore);show('#camera-entry',open&&!scanStore);
  if(scanStore){$('#scan-store').textContent=scanStore.name;show('#pin-field',scanStore.pin);show('#location-note',info.requireLocation);}
  if(open)$('#lead').textContent=!me&&scanStore?`先登入，就能在「${scanStore.name}」集點。`:'到店掃 QR code 集點，集滿就有抽獎券。';
  if(!me)return;
@@ -51,6 +54,43 @@ $('#stamp').addEventListener('click',e=>busy(e.currentTarget,async()=>{
  say(r.tickets>before?`🎉 「${r.storeName}」集點成功，獲得一張抽獎券！`:`「${r.storeName}」集點成功！`,'good');
  WheelFX.fanfare();if(r.tickets>before)WheelFX.confetti(document.body);
 }));
+// 網頁內相機掃碼：只取出店家 id 與密鑰，不會開啟掃到的網址。
+let stream=null,cameraRun=0,decoder=null;
+const cameraStatus=t=>{$('#camera-status').textContent=t;};
+function loadDecoder(){return decoder||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=decoderUrl;s.onload=()=>ok(window.jsQR);s.onerror=()=>{decoder=null;s.remove();no(Error('掃碼功能載入失敗，請檢查網路後再試一次'));};document.head.append(s);});}
+function stopCamera(){cameraRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('#camera-video').srcObject=null;}
+function cameraError(e){return {NotAllowedError:'沒有相機權限。請到瀏覽器設定允許使用相機，或改用手機內建相機掃描',NotFoundError:'這台裝置找不到相機，請改用手機掃描',NotReadableError:'相機正被其他 App 使用，請關閉後再試一次'}[e.name]||(e instanceof DOMException?'相機無法開啟，請改用手機內建相機掃描':e.message);}
+function readQr(text){try{const u=new URL(text),scan=parseScan(u.hash);return scan&&/\/rally\//.test(u.pathname)&&info.stores.some(s=>s.id===scan.storeId)?scan:null;}catch{return null;}}
+async function openCamera(){
+ say('');
+ if(!navigator.mediaDevices?.getUserMedia){say('這個瀏覽器不能開相機。請改用 Safari 或 Chrome 開啟本頁，或用手機內建相機掃描');return;}
+ const run=++cameraRun,video=$('#camera-video');cameraStatus('正在開啟相機…');$('#camera').showModal();
+ try{
+  const [s,decode]=await Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}}).then(x=>{if(run!==cameraRun)x.getTracks().forEach(t=>t.stop());else stream=x;return x;}),loadDecoder()]);
+  if(run!==cameraRun)return;
+  video.srcObject=s;await video.play();if(run!==cameraRun)return;cameraStatus('把 QR code 放進框框裡');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const tick=()=>{
+   if(run!==cameraRun)return;
+   if(video.readyState>=2&&video.videoWidth){
+    const k=Math.min(1,800/Math.max(video.videoWidth,video.videoHeight));canvas.width=Math.round(video.videoWidth*k);canvas.height=Math.round(video.videoHeight*k);
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);const f=ctx.getImageData(0,0,canvas.width,canvas.height),qr=decode(f.data,f.width,f.height,{inversionAttempts:'dontInvert'});
+    if(qr?.data){const scan=readQr(qr.data);if(scan){scanned(scan);return;}cameraStatus('這不是特約集點的 QR code，換一張試試');}
+   }
+   setTimeout(tick,120);
+  };tick();
+ }catch(e){if(run!==cameraRun)return;$('#camera').close();say(cameraError(e));}
+}
+function scanned(scan){
+ $('#camera').close();navigator.vibrate?.(60);savePending(scan);paint();
+ const s=info.stores.find(x=>x.id===scan.storeId);
+ if(!me){say(`掃到「${s.name}」了！填好資料就能集點。`,'good');$('#student-id').focus();}
+ else if(!s.pin)$('#stamp').click();
+}
+$('#camera-open').addEventListener('click',openCamera);
+$('#camera-close').addEventListener('click',()=>$('#camera').close());
+$('#camera').addEventListener('close',stopCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)$('#camera').close();});
 async function start(){
  readScan();
  if(!api&&!demo){$('#lead').textContent='集點活動準備中，敬請期待。';return;}

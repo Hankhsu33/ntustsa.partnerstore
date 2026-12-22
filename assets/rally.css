@@ -21,3 +21,8 @@ label{display:block;margin:0 0 14px;font-size:14px;font-weight:700}label>input:n
 .demo-note{margin:0;padding:8px 16px;background:#f4c56e;color:#3a1d14;text-align:center;font-size:13px;font-weight:700}
 .link{display:grid;place-items:center;border-radius:12px;text-decoration:none}
 #admin-tables{overflow-x:auto}#admin h3{margin:16px 0 6px;font-size:15px}#admin table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}#admin th,#admin td{padding:7px 9px;border:1px solid #dcc3a2;text-align:left}#admin th{background:#f4e3c5}#demo-reset{margin-top:14px}
+/* 網頁內相機 */
+#camera-entry{margin:16px 0}.camera-open{min-height:60px;font-size:19px}
+#camera{width:min(94vw,460px);max-height:96dvh;padding:18px;border:0;border-radius:20px;background:#fffaf0;color:#3a1d14;text-align:center}#camera::backdrop{background:#1c0d08e6}
+#camera p{min-height:26px;margin:10px 0 4px;font-weight:700}#camera small{display:block;color:#7a5a46}#camera-close{width:100%;margin-top:12px}
+.viewfinder{position:relative;aspect-ratio:1;max-height:60dvh;margin:auto;border-radius:14px;overflow:hidden;background:#000}.viewfinder video{display:block;width:100%;height:100%;object-fit:cover}.viewfinder i{position:absolute;inset:14%;border:4px solid #f4c56e;border-radius:18px;pointer-events:none}

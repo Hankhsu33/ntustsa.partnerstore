@@ -75,3 +75,4 @@ GA4_ID 為選填，目前未啟用分析。
 ## 2026-12-22 集點活動（預告）
 - `rally/` 為集點頁；`config.js` 的 `rallyUrl` 空白時顯示準備中。後端與部署步驟見 `apps-script/rally/README.md`。
 - QR code 產生使用 qrcode-generator 1.4.4（MIT，Kazuhiko Arase）。
+- 網頁內相機掃碼使用 jsQR 1.4.0（Apache-2.0，授權見 `assets/vendor/jsQR.LICENSE`）。
