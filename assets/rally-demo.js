@@ -9,7 +9,7 @@ const fail=(error,login)=>({ok:false,error,login});
 const progress=p=>{const mine=db.stamps.filter(s=>s.studentId===p.studentId);return {ok:true,studentId:p.studentId,stamps:mine.map(s=>s.storeId),tickets:steps.filter(n=>mine.length>=n).length};};
 function call(p){
  load();
- if(p.action==='info')return {ok:true,phase:'open',testMode:true,requireLocation:false,steps,stores,startDate:'',endDate:''};
+ if(p.action==='info')return {ok:true,phase:'open',testMode:true,requireLocation:true,steps,stores,startDate:'',endDate:''};
  if(p.action==='register'){
   const id=String(p.studentId||'').trim().toUpperCase(),name=String(p.name||'').trim();
   if(!/^[A-Z][0-9A-Z]{8}$/.test(id))return fail('學號格式不正確，例如 B11312345');if(!name)return fail('請填寫姓名');

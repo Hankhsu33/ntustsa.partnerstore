@@ -10,5 +10,5 @@ module.exports=()=>{
   Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(_,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),formatDate:d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(d)}});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../apps-script/rally/Rally.gs'),'utf8'),ctx);
  ctx.setupRally();
- return {ctx,tables,cache,mails,set:(k,v)=>{tables.Settings.find(r=>r[0]===k)[1]=v;},setQuota:n=>quota=n,post:p=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(p)}}))};
+ return {ctx,tables,cache,mails,set:(k,v)=>{tables['集點設定'].find(r=>r[0]===k)[1]=v;},setQuota:n=>quota=n,post:p=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(p)}}))};
 };
