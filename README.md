@@ -71,3 +71,7 @@ GA4_ID 為選填，目前未啟用分析。
 ## 2026-12-22 轉盤升級
 - 轉盤移到首頁主視覺下方；加入跑馬燈、指針喀喀聲（可關閉）、彩帶與結果彈窗。
 - 可「排除這間再轉」、放回排除的店、查看最近抽到的 5 家。特效在 `assets/wheel-fx.js`，音效為即時合成，無外部素材。
+
+## 2026-12-22 集點活動（預告）
+- `rally/` 為集點頁；`config.js` 的 `rallyUrl` 空白時顯示準備中。後端與部署步驟見 `apps-script/rally/README.md`。
+- QR code 產生使用 qrcode-generator 1.4.4（MIT，Kazuhiko Arase）。

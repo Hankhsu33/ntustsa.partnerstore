@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>店家集點 QR 海報（內部使用）</title><script src="../assets/vendor/qrcode.js"></script><style>
+body{margin:0;padding:24px;font:16px/1.6 "Microsoft JhengHei",Arial,sans-serif;color:#3a1d14}textarea{width:100%;height:150px;font:13px monospace}button{padding:10px 20px;font:inherit}
+.poster{width:148mm;height:209mm;padding:12mm;margin:16px 0;border:3mm solid #c74729;box-sizing:border-box;text-align:center;break-after:page;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.poster h2{margin:0;font-size:11mm;line-height:1.25}.poster p{margin:0;font-size:5mm}.poster b{color:#c74729;font-size:7mm}.poster svg{width:88mm;height:88mm}
+@page{size:A5;margin:0}@media print{body{padding:0}.panel{display:none}.poster{margin:0}}</style></head>
+<body><div class="panel"><h1>店家集點 QR 海報</h1><p>在集點試算表的 Stores 分頁，選取 <b>A 到 H 欄</b>的店家列（不含標題）複製，貼到下面。資料只在這台電腦處理。</p><textarea id="input" aria-label="店家資料"></textarea><p><button id="make">產生海報</button> <button onclick="print()">列印（A5）</button> <span id="note"></span></p></div><div id="out"></div>
+<script>
+document.querySelector('#make').onclick=()=>{const out=document.querySelector('#out');out.replaceChildren();let n=0;
+for(const line of document.querySelector('#input').value.split(/\r?\n/)){const c=line.split('\t'),url=(c[7]||'').trim();if(!/^https?:\/\/.+\/rally\/#s=.+&k=.+/.test(url))continue;
+const qr=qrcode(0,'M');qr.addData(url);qr.make();const d=document.createElement('div');d.className='poster';d.innerHTML='<b>臺科特約集點</b><h2></h2>'+qr.createSvgTag({cellSize:4,margin:16,scalable:true})+'<p>打開手機相機掃描，集滿就能抽獎</p><p>每個學號在本店可集一點</p>';d.querySelector('h2').textContent=c[1];out.append(d);n++;}
+document.querySelector('#note').textContent=n?`已產生 ${n} 張`:'找不到 QR 網址，請確認有複製到 H 欄';};
+</script></body></html>

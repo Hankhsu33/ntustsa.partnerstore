@@ -71,3 +71,17 @@ header{min-height:88px;padding:12px 4%;gap:22px}header .student-association-embl
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9}
 @media(max-width:850px){.roulette-panel{--size:340px;grid-template-columns:minmax(0,1fr);margin:20px 3%;padding:24px 18px;text-align:center}.wheel-wrap{order:-1}.wheel-tools,#spin-history ol{justify-content:center}#spin-store{margin:0 auto;width:100%}}
 @media(prefers-reduced-motion:reduce){.wheel-bulbs i,.win-card{animation:none}}
+
+/* 集點活動入口 */
+.rally-entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:26px;align-items:center;margin:0 0 24px;padding:26px 30px;border-radius:22px;background:radial-gradient(circle at 15% 50%,#8b2f1c,#3a1d14 75%);color:#fdf1de;text-decoration:none;box-shadow:0 14px 34px #3a1d1433;transition:transform .2s}
+.rally-entry:hover{transform:translateY(-3px)}
+.rally-entry:focus-visible{outline:3px solid #6fb7c9;outline-offset:3px}
+.rally-dots{display:flex;gap:8px}
+.rally-dots i{display:grid;place-items:center;width:44px;height:44px;border:2px dashed #ffffff66;border-radius:50%;font-style:normal;font-size:20px}
+.rally-dots i:nth-child(-n+3){border:2px solid #f4c56e;background:#c74729;transform:rotate(-8deg)}
+.rally-text{display:grid;gap:3px;font-size:14px}.rally-text strong{font-size:24px;line-height:1.3;color:#fff}
+.rally-text small{justify-self:start;padding:2px 10px;border-radius:99px;background:#f4c56e;color:#3a1d14;font-weight:700}
+.rally-go{padding:13px 20px;border-radius:12px;background:#f4c56e;color:#3a1d14;white-space:nowrap}
+@media(max-width:850px){.rally-entry{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 18px;text-align:center}.rally-dots{justify-content:center}.rally-text small{justify-self:center}}
+@media(prefers-reduced-motion:reduce){.rally-entry{transition:none}}
+@media(max-width:850px){.events-heading>*{min-width:0;max-width:100%}.events-heading label{display:grid;gap:6px}.events-heading select{width:100%;max-width:100%}}
