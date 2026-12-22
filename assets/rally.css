@@ -30,3 +30,4 @@ label{display:block;margin:0 0 14px;font-size:14px;font-weight:700}label>input:n
 #result{width:min(92vw,420px);max-height:92dvh;overflow:auto;padding:26px 22px;border:0;border-radius:22px;background:#fffaf0;color:#3a1d14;text-align:center}#result::backdrop{background:#1c0d08cc}
 #result-icon{font-size:60px;line-height:1.2}#result h2{margin:6px 0;font-size:25px;line-height:1.35}#result-text{margin:0 0 16px;white-space:pre-line}#result-close{width:100%;margin-top:10px}
 #result-stores{margin:0 0 16px}#result-stores small{color:#7a5a46}#result-stores ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:210px;overflow:auto;margin:8px 0 0;padding:4px;list-style:none}#result-stores a{display:block;padding:8px 14px;border:1px solid #d9b98f;border-radius:99px;background:#fff;color:#8b2410;font-size:14px;font-weight:700;text-decoration:none}
+.consent a{color:#8b2410;font-weight:700}
