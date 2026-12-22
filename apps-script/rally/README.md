@@ -6,8 +6,8 @@
 2. 擴充功能 → Apps Script，把 `Rally.gs` 全部貼上並儲存。專案設定的時區選台北。
 3. 回試算表重新整理，選單「集點活動 → 1. 初始化資料表」，依畫面授權。
 4. Apps Script → 部署 → 新增部署作業 → 網頁應用程式；執行身分「我」，存取權「所有人」。複製 `/exec` 網址。
-5. 網址填入網站 `config.js` 的 `rallyUrl`，推上 GitHub。
-6. 試算表 `Settings` 的 `enabled` 改成 `yes`，先用自己的學號測一次，確認學校信箱收得到驗證碼。`mailDomain` 是預設推測值，不對就改。
+5. **先測試**：網址填入 `config.js` 的 `rallyDemoUrl`，展示版 `/rally/demo/` 就會把學號、姓名、店家寫進試算表。此時 `testMode` 為 `yes`：不寄驗證信、不核對定位、接受測試 QR，任何人都能冒用學號，只放測試資料。
+6. **正式開跑**：清掉測試資料，`testMode` 改 `no`、`enabled` 改 `yes`，網址改填 `rallyUrl`（`rallyDemoUrl` 清空），推上 GitHub。先用自己的學號測一次，確認學校信箱收得到驗證碼。`mailDomain` 是預設推測值，不對就改。
 7. 複製 `Stores` 分頁 A 到 H 欄的店家列，用瀏覽器開啟 `tools/qr-posters.html` 貼上，列印 A5 海報。
 8. 到一間店現場掃碼，確認定位與距離正常，再發給其他店。
 
