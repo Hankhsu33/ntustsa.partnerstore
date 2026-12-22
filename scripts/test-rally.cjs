@@ -31,3 +31,6 @@ m.post(scan(b.token,S[0]));assert.equal(m.ctx.drawWinner('頭獎'),A);assert.thr
 m.tables['集點名單'][1][4]='blocked';fail({action:'me',token:a.token},/停用/);
 m.setQuota(0);fail({action:'requestCode',name:'測試',studentId:'B11300000',consent:true},/已寄完/);
 console.log('PASS: rally login, one account per student, anti-copy distance, duplicate stamps, staff code, draw');
+// 沒手動初始化也能用，而且只初始化一次
+{const t=require('./rally-mock.cjs')({setup:false});assert.equal(t.post({action:'info'}).stores.length,14);const key=t.tables['集點店家'][1][4];t.post({action:'info'});assert.equal(t.tables['集點店家'].length,15);assert.equal(t.tables['集點店家'][1][4],key);}
+console.log('PASS: rally auto setup');

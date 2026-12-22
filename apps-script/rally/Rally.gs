@@ -54,6 +54,12 @@ function setupRally(){
   const ids=rows_('集點店家').map(r=>String(r[0]));
   RALLY_STORES.filter(r=>!ids.includes(r[0])).forEach(r=>st.appendRow([r[0],r[1],r[2],r[3],secret_(),'','yes','']));
   refreshQrUrls();
+  PropertiesService.getScriptProperties().setProperty('RALLY_READY','yes');
+}
+// 第一次有人連線時自動建立分頁，不必手動執行 setupRally
+function ready_(){
+  const done=()=>PropertiesService.getScriptProperties().getProperty('RALLY_READY')==='yes';if(done())return;
+  const lock=LockService.getScriptLock();lock.waitLock(25000);try{if(!done())setupRally();}finally{lock.releaseLock();}
 }
 function secret_(){return 'k'+Utilities.getUuid().replace(/-/g,'').slice(0,20);}
 function refreshQrUrls(){const site=settings_().siteUrl.replace(/\/$/,''),s=sheet_('集點店家');rows_('集點店家').forEach((r,i)=>s.getRange(i+2,8).setValue(site+'/rally/#s='+r[0]+'&k='+r[4]));}
@@ -78,11 +84,12 @@ function doPost(e){
     const p=JSON.parse(e.postData.contents);
     const actions={info:info_,register:register_,requestCode:requestCode_,verify:verify_,me:me_,stamp:stamp_};
     if(!Object.prototype.hasOwnProperty.call(actions,p.action))throw user_('不支援的操作');
+    ready_();
     out=Object.assign({ok:true},actions[p.action](p));
   }catch(err){if(!err.user)console.error(err);out={ok:false,error:err.user?err.message:'系統忙碌中，請稍後再試',login:!!err.login};}
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
-function doGet(){return ContentService.createTextOutput('臺科特約集點服務運作中');}
+function doGet(){ready_();return ContentService.createTextOutput('臺科特約集點服務運作中');}
 
 function info_(){
   const c=settings_();

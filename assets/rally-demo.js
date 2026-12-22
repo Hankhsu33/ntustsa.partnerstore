@@ -30,7 +30,7 @@ function paint(){load();const box=$('#admin-tables');if(!box)return;const h=t=>{
  box.replaceChildren(h('報名名單'),table(['學號','姓名','報名時間','集點'],db.players.map(p=>[p.studentId,p.name,time(p.joinedAt),db.stamps.filter(s=>s.studentId===p.studentId).length+' 家'])),h('集點紀錄'),table(['時間','學號','姓名','店家'],db.stamps.slice().reverse().map(s=>[time(s.time),s.studentId,s.name,s.storeName])));}
 window.RallyDemo={call,paint};
 addEventListener('DOMContentLoaded',()=>{
- if(window.PERKS_CONFIG?.rallyDemoUrl){$('#admin').hidden=true;$('#demo-note').textContent='展示版：資料會寫進後台試算表，請用測試資料。';return;}
+ if(window.PERKS_CONFIG?.rallyDemoUrl){$('#admin').hidden=true;$('#demo-note').textContent='展示版：資料會寫進試算表，請填假學號、假姓名，不要填真實個資。';return;}
  paint();
  $('#demo-reset').addEventListener('click',()=>{if(!confirm('清除這台裝置上的展示資料？'))return;for(const k of ['db','token','scan'])localStorage.removeItem('perks-rally-demo-'+k);location.reload();});
 });
