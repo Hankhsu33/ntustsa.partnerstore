@@ -153,7 +153,7 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#with='))locatio
   const cover=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);canvas.width=r.width*d;canvas.height=r.height*d;g.scale(d,d);
    const w=r.width,h=r.height;g.fillStyle='#e3b04b';g.fillRect(0,0,w,h);g.fillStyle='#d39c33';for(let y=0;y<h+30;y+=30)for(let x=(y/30%2)*15;x<w+30;x+=30){g.beginPath();g.arc(x,y,5,0,7);g.fill();}
    g.fillStyle='#3a1d14';g.textAlign='center';g.font='800 24px Arial,"Microsoft JhengHei",sans-serif';g.fillText('刮開今日好店',w/2,h/2);g.font='14px Arial,"Microsoft JhengHei",sans-serif';g.fillText('用手指或滑鼠左右刮',w/2,h/2+28);};
-  cover();new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();if(!box.classList.contains('is-open'))beam(box);}},{threshold:.6}).observe(box);let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width&&!moves&&!box.classList.contains('is-open')){width=innerWidth;cover();}});
+  cover();PlayFX.beamOnce(box,()=>!box.classList.contains('is-open'));let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width&&!moves&&!box.classList.contains('is-open')){width=innerWidth;cover();}});
   const point=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const rub=e=>{const p=point(e);g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...(last||p));g.lineTo(p[0]+.1,p[1]);g.stroke();last=p;if(++moves%6===0)WheelFX.tick();if(moves%10===0)check();};
   const check=()=>{sg.clearRect(0,0,32,32);sg.drawImage(canvas,0,0,32,32);const data=sg.getImageData(0,0,32,32).data;let clear=0;for(let i=3;i<data.length;i+=4)if(data[i]<90)clear++;if(clear/1024>.45)done();};
@@ -164,6 +164,7 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#with='))locatio
 }
 
 /* ---------- 小動畫 ---------- */
+PlayFX.beamOnce(q('#rally-entry'));
 // 收藏時水滴融合成愛心（捕捉階段先看是不是新收藏，等清單重畫後放在新的按鈕上）
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b||saved.has(b.dataset.save))return;const id=b.dataset.save,inside=b.closest('dialog');
  setTimeout(()=>PlayFX.heart((inside||q('#cards')).querySelector(`[data-save="${CSS.escape(id)}"]`)),0);},true);

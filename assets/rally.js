@@ -5,6 +5,7 @@ const $=s=>document.querySelector(s),local=['localhost','127.0.0.1'].includes(lo
 const demo=document.body.dataset.mode==='demo',prefix=demo?'perks-rally-demo-':'perks-rally-';
 const api=demo?window.PERKS_CONFIG?.rallyDemoUrl||'':local?'/rally-api':window.PERKS_CONFIG?.rallyUrl||'';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const {bun,beam,beamOnce,stamp}=PlayFX,guide=bun($('#guide'),['加油！','掃 QR 就能集點','我也想去']),mate=bun($('#result-bun'),['好耶！','走吧！']);let fresh=null,greeted=false;
 let info=null,token=store.get(prefix+'token'),me=null,pending=null,studentId='';
 const show=(s,on)=>{$(s).hidden=!on;};
 function say(text,kind='error'){const m=$('#message');m.textContent=text;m.className=kind;m.hidden=!text;if(text)m.scrollIntoView({block:'nearest',behavior:'smooth'});}
@@ -21,8 +22,12 @@ function popup({icon,title,text='',stores=false,main,close='關閉',wait=false})
  $('#result-stores ul').replaceChildren(...left.map(s=>{const li=document.createElement('li'),a=document.createElement('a');a.href=siteUrl+'stores/'+encodeURIComponent(s.id)+'/';a.target='_blank';a.rel='noopener';a.textContent=s.name;li.append(a);return li;}));
  show('#result-main',!!main);$('#result-main').textContent=main?.[0]||'';show('#result-close',!wait);$('#result-close').textContent=close;
  const d=$('#result');if(!d.open)d.showModal();d.scrollTop=0;
+ mate.rest();if(wait)mate.think('');else if('✅🎉👋🔑'.includes(icon))mate.cheer('');else mate.pass('');
 }
 function closePopup(){popupBusy=false;if($('#result').open)$('#result').close();}
+// 關掉結果視窗後，才在集點卡上蓋章
+$('#result').addEventListener('close',()=>{const b=$('#fresh-stamp');fresh=null;if(!b)return;b.removeAttribute('id');if(WheelFX.reduced()||$('#camera').open)return;b.scrollIntoView({block:'center',behavior:'smooth'});b.classList.add('is-waiting');
+ setTimeout(()=>{b.classList.remove('is-waiting');stamp(b);b.classList.add('is-new');setTimeout(()=>{WheelFX.tick();beam($('.summary'));guide.cheer('又一家！');},480);},420);});
 function popupDuplicate(name){const all=me.stamps.length>=info.stores.length;popup({icon:'👀',title:'這家已經掃過囉',text:all?`「${name}」已經集過點了，而且你已經走完全部店家，太厲害了！`:`「${name}」已經集過點了，不會重複計算。換一家特約店家，掃新的 QR code 吧！`,stores:true,main:all?null:['📷 掃下一家',openCamera],close:'看我的集點卡'});}
 function popupLocation(message){popup({icon:'📍',title:'需要開啟定位才能參加',text:message+'\n\niPhone：設定 → 隱私權與安全性 → 定位服務，打開後在 Safari 選「允許」。\nAndroid：打開手機定位，再點網址列左邊的圖示允許「位置」。',main:['我開好了，再試一次',openCamera]});}
 async function busy(button,work){button.disabled=true;const old=button.textContent;button.textContent='處理中…';say('');try{await work();}catch(e){say(e.message);}finally{button.disabled=false;button.textContent=old;}}
@@ -46,7 +51,7 @@ function paint(){
  $('#who').textContent=me.studentId;$('#count').textContent=`${n} / ${info.stores.length} 家`;$('#tickets').textContent=`${me.tickets} 張`;
  $('#next').textContent=next?`再 ${next-n} 家就能多一張抽獎券`:'抽獎券全部到手，等開獎！';
  $('#bar').style.width=`${Math.min(100,n/(next||n||1)*100)}%`;
- $('#stamps').replaceChildren(...info.stores.map(s=>{const li=document.createElement('li'),got=me.stamps.includes(s.id);li.className=got?'got':'';const b=document.createElement('b');b.textContent=got?'✓':'';const t=document.createElement('span');t.textContent=s.name;li.append(b,t);if(got)li.setAttribute('aria-label',s.name+'，已集點');return li;}));
+ $('#stamps').replaceChildren(...info.stores.map(s=>{const li=document.createElement('li'),got=me.stamps.includes(s.id);li.className=got?'got':'';const b=document.createElement('b');b.textContent=got?'✓':'';if(s.id===fresh)b.id='fresh-stamp';const t=document.createElement('span');t.textContent=s.name;li.append(b,t);if(got)li.setAttribute('aria-label',s.name+'，已集點');return li;}));
 }
 function enter(r){token=r.token;store.set(prefix+'token',token);me=r;show('#code-form',true);show('#verify-form',false);paint();
  const s=pendingStore();if(s&&!s.pin)collect();else say(s?'報名成功！請店員輸入店員碼後集點。':'報名成功！可以開始掃 QR code 了。','good');}
@@ -70,11 +75,11 @@ async function collect(){
   popup({icon:'⏳',title:'正在集點…',text:`正在記錄「${s.name}」，請不要關閉畫面。`,wait:true});
   const p=info.requireLocation?await locate():{},before=me.tickets;
   const r=await call('stamp',{storeId:pending.storeId,secret:pending.secret,pin:$('#pin').value,lat:p.lat,lng:p.lng,accuracy:p.accuracy});
-  me=r;clearScan();$('#pin').value='';paint();
+  me=r;fresh=r.already?null:s.id;clearScan();$('#pin').value='';paint();
   if(r.already){popupDuplicate(r.storeName);return;}
   const n=r.stamps.length,next=info.steps.find(x=>x>n),won=r.tickets>before;
   popup({icon:won?'🎉':'✅',title:won?'集點成功，獲得一張抽獎券！':'集點成功！',text:`「${r.storeName}」已經記錄。\n目前集了 ${n} / ${info.stores.length} 家，有 ${r.tickets} 張抽獎券。${next?`\n再 ${next-n} 家就能多一張抽獎券。`:''}`,main:n<info.stores.length?['📷 掃下一家',openCamera]:null,close:'看我的集點卡'});
-  WheelFX.fanfare();if(won)WheelFX.confetti($('#result'));
+  WheelFX.fanfare();if(won){WheelFX.confetti($('#result'));beam($('#result'));}
  }catch(e){
   if(e.location)popupLocation(e.message);
   else popup({icon:'⚠️',title:'這次沒有集到點',text:e.message,main:pendingStore()&&me?['再試一次',collect]:null});
@@ -131,14 +136,16 @@ $('#camera').addEventListener('close',stopCamera);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)$('#camera').close();});
 async function start(){
  readScan();
- if(!api&&!demo){$('#lead').textContent='集點活動準備中，敬請期待。';return;}
+ if(!api&&!demo){guide.sleep('準備中，先睡一下');$('#lead').textContent='集點活動準備中，敬請期待。';return;}
  try{
   info=await call('info');
   if(info.testMode)$('#join').textContent='開始集點';
   $('#steps').textContent=`集滿 ${info.steps.join('、')} 家，各得一張抽獎券。`;
   if(info.phase!=='open')$('#lead').textContent={off:'集點活動準備中，敬請期待。',before:`活動 ${info.startDate} 開始，先看看規則。`,ended:'活動已結束，謝謝參加！'}[info.phase];
+  if(info.phase!=='open')guide.sleep();
   if(token)try{me=await call('me');}catch(e){say(e.message);}
   checkPending();
+  if(info.phase==='open'){const n=me?.stamps.length||0,next=info.steps.find(x=>x>n);guide.say(!me?'一起去集點吧！':next?`再 ${next-n} 家就能抽獎`:'你全部走完了！',5000);beamOnce($('#camera-open'));}
  }catch(e){say(e.message);}
 }
 function checkPending(){

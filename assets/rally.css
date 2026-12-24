@@ -32,3 +32,10 @@ label{display:block;margin:0 0 14px;font-size:14px;font-weight:700}label>input:n
 #result-stores{margin:0 0 16px}#result-stores small{color:#7a5a46}#result-stores ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:210px;overflow:auto;margin:8px 0 0;padding:4px;list-style:none}#result-stores a{display:block;padding:8px 14px;border:1px solid #d9b98f;border-radius:99px;background:#fff;color:#8b2410;font-size:14px;font-weight:700;text-decoration:none}
 .consent a{color:#8b2410;font-weight:700}
 footer{max-width:560px;margin:auto;padding:22px 18px 40px;border-top:1px solid #ffffff2e;color:#ecd9c3;font-size:12px;line-height:1.8}footer p{margin:0 0 8px}footer nav{display:flex;flex-wrap:wrap;gap:0 18px}footer nav a{display:inline-flex;align-items:center;min-height:44px;color:#ffe4c3}
+/* 小籠包與蓋章動畫 */
+html{overflow-x:clip}main{overflow-x:clip}.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.hello>:first-child{min-width:0}h1{word-break:keep-all}
+#guide{--bun:96px;flex:none;margin:30px 0 4px}#guide span{left:auto;right:0;top:auto;bottom:calc(100% + 4px);padding:5px 12px;border-radius:14px 14px 4px 14px;font-size:13px;transform-origin:100% 100%}
+#result-top{position:relative;width:120px;margin:22px auto 4px}#result-bun{--bun:120px}#result-bun span{display:none}#result-top #result-icon{position:absolute;right:-16px;bottom:-6px;font-size:36px}
+.camera-open,.summary{position:relative}
+#stamps li .is-waiting{border:2px dashed #ffffff55;background:none;color:transparent}#stamps li .is-merging{color:transparent;background:none;border-color:transparent}#stamps .is-new{animation:stamped .35s .5s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes stamped{from{transform:rotate(-8deg) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){#stamps .is-new{animation:none}}
