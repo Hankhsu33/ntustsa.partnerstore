@@ -3,7 +3,7 @@
 'use strict';
 const q=(s,r=document)=>r.querySelector(s),all=window.PERKS_DATA||[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const calm=()=>WheelFX.reduced();
+const calm=()=>WheelFX.reduced(),{buddy,beam}=PlayFX;
 const ICONS={'sheet-oo-14':'🍝','sheet-oo-15':'🍢','sheet1-029':'🥘','sheet-oo-31':'🍵','sheet-oo-38':'📚','jian-yi-mian-huaxin':'🍗','sheet-oo-57':'🥐','sheet-oo-65':'🍲','sheet-oo-67':'🧋','sheet-oo-69':'🍢','sheet-oo-71':'🍳','sheet-oo-76':'🥞','oo-tower-lucky':'🎂','oo-one-tingzhou':'🎲'};
 const BY_CATEGORY={'日常餐食':'🍽️','咖啡甜點':'🍰','休閒娛樂':'🎲','生活選物':'🛍️'};
 const icon=s=>ICONS[s.id]||BY_CATEGORY[s.category]||'🏠';
@@ -78,12 +78,12 @@ function draw(){
  q('[data-swipe="back"]').disabled=!at;
  const top=deck.lastElementChild;if(top)grab(top);
 }
-function start(){round++;order=shuffle(all);at=0;likes=[];busy=false;result.hidden=true;deck.hidden=controls.hidden=status.hidden=false;draw();}
+function start(){round++;buddy.rest();q('.play-deck').classList.remove('is-done');order=shuffle(all);at=0;likes=[];busy=false;result.hidden=true;deck.hidden=controls.hidden=status.hidden=false;draw();}
 function choose(yes){
  if(busy||deck.hidden||at>=order.length)return;busy=true;const card=deck.lastElementChild,id=order[at].id;
  likes=likes.filter(x=>x!==id);if(yes)likes.push(id);
  const next=()=>{busy=false;at++;if(at>=order.length)finish();else draw();};
- WheelFX.tick();
+ WheelFX.tick();yes?buddy.cheer():buddy.pass();
  if(calm()||!card.animate){next();return;}
  card.classList.add(yes?'is-yes':'is-no');
  const x=(yes?1:-1)*(deck.offsetWidth+160);
@@ -103,20 +103,22 @@ controls.addEventListener('click',e=>{const act=e.target.closest('[data-swipe]')
 q('.play-deck').addEventListener('keydown',e=>{if(deck.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();choose(e.key==='ArrowRight');});
 function finish(){
  store.set('perks-picks',{date:today,ids:likes});const typing=q('.play-deck').contains(document.activeElement);
- deck.hidden=controls.hidden=status.hidden=true;result.hidden=false;
+ deck.hidden=controls.hidden=status.hidden=true;result.hidden=false;q('.play-deck').classList.add('is-done');
  const both=friend?likes.filter(id=>friend.has(id)):likes,list=both.map(byId).filter(Boolean);
  const title=friend?(list.length?`你們都想去這 ${list.length} 家！`:'這次沒有選到同一家'):(list.length?`你的口袋名單，${list.length} 家`:'一家都沒心動？');
  const note=list.length?(list.length>1?'還是選不出來，就讓它幫你決定。':'答案很明顯了，出發吧。'):(friend?'再滑一次，或直接交給轉盤。':'沒關係，交給轉盤或再滑一次。');
  result.innerHTML=`<h3 tabindex="-1">${title}</h3><p id="deck-note" role="status">${note}</p><ul>${list.map(s=>`<li><button type="button" data-open="${esc(s.id)}"><i aria-hidden="true">${icon(s)}</i><span><b>${esc(name(s))}</b>${esc(offer(s))}</span></button></li>`).join('')}</ul><div class="deck-actions">${list.length>1?'<button type="button" class="strong" data-do="decide">幫我決定一家</button>':''}${list.length?'':'<a class="strong" href="#wheel">去轉轉盤</a>'}${likes.length?`<button type="button" data-do="share">${friend?'把我的名單傳回去':'傳給朋友比對'}</button>`:''}${list.length?'<button type="button" data-do="save">全部加入收藏</button>':''}<button type="button" data-do="again">重新滑</button></div>`;
  if(typing)q('h3',result).focus({preventScroll:true});
+ buddy.cheer(friend?(list.length?'默契很好！':'再滑一次？'):(list.length?'選好了！':'都不想去？'));
  if(friend&&list.length){WheelFX.confetti(document.body);WheelFX.fanfare();}
 }
 function decide(){
  const items=[...result.querySelectorAll('li')],btn=q('[data-do="decide"]'),win=random(items.length),mine=round;btn.disabled=true;
  const mark=i=>items.forEach((n,k)=>n.classList.toggle('is-lit',k===i));
- const end=()=>{mark(win);items[win].classList.add('is-win');btn.disabled=false;const label=items[win].querySelector('b').textContent;q('#deck-note').textContent=`就決定是「${label}」！點店名看優惠。`;WheelFX.confetti(document.body);WheelFX.fanfare();};
+ const end=()=>{mark(win);items[win].classList.add('is-win');btn.disabled=false;const label=items[win].querySelector('b').textContent;q('#deck-note').textContent=`就決定是「${label}」！點店名看優惠。`;buddy.rest();buddy.cheer('就這家！');beam(q('button',items[win]));WheelFX.fanfare();};
  items.forEach(n=>n.classList.remove('is-win'));
  if(calm()){end();return;}
+ buddy.think();
  const total=items.length*Math.max(2,Math.ceil(14/items.length))+win;let i=0;
  const step=()=>{if(mine!==round)return;mark(i%items.length);WheelFX.tick();if(i++===total){end();return;}setTimeout(step,55+Math.pow(i/total,3)*260);};step();
 }
@@ -151,7 +153,7 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#with='))locatio
   const cover=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);canvas.width=r.width*d;canvas.height=r.height*d;g.scale(d,d);
    const w=r.width,h=r.height;g.fillStyle='#e3b04b';g.fillRect(0,0,w,h);g.fillStyle='#d39c33';for(let y=0;y<h+30;y+=30)for(let x=(y/30%2)*15;x<w+30;x+=30){g.beginPath();g.arc(x,y,5,0,7);g.fill();}
    g.fillStyle='#3a1d14';g.textAlign='center';g.font='800 24px Arial,"Microsoft JhengHei",sans-serif';g.fillText('刮開今日好店',w/2,h/2);g.font='14px Arial,"Microsoft JhengHei",sans-serif';g.fillText('用手指或滑鼠左右刮',w/2,h/2+28);};
-  cover();let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width&&!moves&&!box.classList.contains('is-open')){width=innerWidth;cover();}});
+  cover();new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();if(!box.classList.contains('is-open'))beam(box);}},{threshold:.6}).observe(box);let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width&&!moves&&!box.classList.contains('is-open')){width=innerWidth;cover();}});
   const point=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const rub=e=>{const p=point(e);g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...(last||p));g.lineTo(p[0]+.1,p[1]);g.stroke();last=p;if(++moves%6===0)WheelFX.tick();if(moves%10===0)check();};
   const check=()=>{sg.clearRect(0,0,32,32);sg.drawImage(canvas,0,0,32,32);const data=sg.getImageData(0,0,32,32).data;let clear=0;for(let i=3;i<data.length;i+=4)if(data[i]<90)clear++;if(clear/1024>.45)done();};
@@ -162,9 +164,9 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#with='))locatio
 }
 
 /* ---------- 小動畫 ---------- */
-// 收藏時噴愛心（捕捉階段先取位置，清單隨後會重畫）
-document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b||calm()||saved.has(b.dataset.save))return;const r=b.getBoundingClientRect();
- for(let i=0;i<9;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.setAttribute('aria-hidden','true');h.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px`;document.body.append(h);const a=(i/9)*6.28,d=34+Math.random()*30;h.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-24}px)) scale(${.8+Math.random()*.7})`,opacity:0}],{duration:650+Math.random()*250,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>h.remove();}},true);
+// 收藏時水滴融合成愛心（捕捉階段先看是不是新收藏，等清單重畫後放在新的按鈕上）
+document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b||saved.has(b.dataset.save))return;const id=b.dataset.save,inside=b.closest('dialog');
+ setTimeout(()=>PlayFX.heart((inside||q('#cards')).querySelector(`[data-save="${CSS.escape(id)}"]`)),0);},true);
 // 切換分類時，清單依序滑入
 q('#categories').addEventListener('click',()=>{const c=q('#cards');c.classList.remove('is-dealing');void c.offsetWidth;c.classList.add('is-dealing');setTimeout(()=>c.classList.remove('is-dealing'),900);});
 // 主打卡片：補上圖示，滑鼠經過時微微傾斜
